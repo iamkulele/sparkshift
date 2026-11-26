@@ -286,6 +286,73 @@ export function activate(context: vscode.ExtensionContext) {
         workflowsProvider.refresh();
     });
 
+    const deleteGroupCommand = vscode.commands.registerCommand('sparkshift.deleteGroup', async (groupItem?: { workflowName: string; groupIndex: number }) => {
+        if (!groupItem) {
+            return;
+        }
+        const savedWorkflows = context.globalState.get<{ [name: string]: TabGroupInfo[] }>(WORKFLOWS_KEY, {});
+        const workflow = savedWorkflows[groupItem.workflowName];
+        if (!workflow) {
+            return;
+        }
+
+        workflow.splice(groupItem.groupIndex, 1);
+        if (workflow.length === 0) {
+            delete savedWorkflows[groupItem.workflowName];
+        }
+
+        await context.globalState.update(WORKFLOWS_KEY, savedWorkflows);
+        workflowsProvider.refresh();
+    });
+
+    const createWorkflowCommand = vscode.commands.registerCommand('sparkshift.createWorkflow', async () => {
+        const savedWorkflows = context.globalState.get<{ [name: string]: TabGroupInfo[] }>(WORKFLOWS_KEY, {});
+        const workflowName = await vscode.window.showInputBox({
+            prompt: 'Enter a name for the new workflow',
+            value: 'New Workflow',
+            validateInput: value => savedWorkflows[value.trim()]
+                ? 'A workflow with this name already exists.'
+                : undefined
+        });
+        if (!workflowName?.trim()) {
+            return;
+        }
+
+        // Start with one empty group so tabs can be dropped straight onto the workflow.
+        savedWorkflows[workflowName.trim()] = [{ viewColumn: 1, tabs: [] }];
+        await context.globalState.update(WORKFLOWS_KEY, savedWorkflows);
+        workflowsProvider.refresh();
+    });
+
+    const createGroupCommand = vscode.commands.registerCommand('sparkshift.createGroup', async (workflowItem?: { label: string }) => {
+        if (!workflowItem) {
+            return;
+        }
+        const savedWorkflows = context.globalState.get<{ [name: string]: TabGroupInfo[] }>(WORKFLOWS_KEY, {});
+        const workflow = savedWorkflows[workflowItem.label];
+        if (!workflow) {
+            return;
+        }
+
+        // Groups are keyed by viewColumn elsewhere, so the new one needs a unique column.
+        const newViewColumn = Math.max(0, ...workflow.map(g => g.viewColumn)) + 1;
+        const groupName = await vscode.window.showInputBox({
+            prompt: 'Enter a name for the new group',
+            value: `Group ${newViewColumn}`
+        });
+        if (groupName === undefined) {
+            return;
+        }
+
+        workflow.push({
+            viewColumn: newViewColumn,
+            tabs: [],
+            name: groupName.trim() || undefined,
+        });
+        await context.globalState.update(WORKFLOWS_KEY, savedWorkflows);
+        workflowsProvider.refresh();
+    });
+
     const hasSameNameOpenTab = (viewColumn: vscode.ViewColumn, fileName: string): boolean => {
         const group = vscode.window.tabGroups.all.find(g => g.viewColumn === viewColumn);
         if (!group) {
@@ -426,7 +493,10 @@ export function activate(context: vscode.ExtensionContext) {
         deleteTabCommand,
         editTabPathCommand,
         restoreGroupCommand,
-        renameGroupCommand
+        renameGroupCommand,
+        createWorkflowCommand,
+        createGroupCommand,
+        deleteGroupCommand
     );
 }
 

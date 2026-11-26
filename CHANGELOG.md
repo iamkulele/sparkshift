@@ -2,6 +2,13 @@
 
 All notable changes to the "Workflow" extension will be documented in this file.
 
+## [0.1.4] - 2026-11-26
+
+-   Added "New Workflow" to create an empty workflow, and "New Group" (right-click a workflow) to add an empty group to an existing workflow. Tabs and files can be dragged into either one.
+-   Added "Delete Group" to remove a saved group without deleting the whole workflow.
+-   Workflows with no tabs are shown as leaves instead of a chevron that expands to nothing.
+-   Replaced `LICENSE.txt` (Apache 2.0) with MIT, matching the `license` field in `package.json`.
+
 ## [0.1.3] - 2026-11-05
 
 -   Added drag and drop: drag files from the Explorer into a group, or drag tabs between groups.

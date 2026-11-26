@@ -4,7 +4,7 @@
   "description": "Save and restore workflows",
   "icon": "icon/icon.png",
   "publisher": "iamkulele-sparkshift",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "license": "MIT",
   "repository": {
 		"type": "git",
@@ -49,6 +49,16 @@
         "icon": "$(refresh)"
       },
       {
+        "command": "sparkshift.createWorkflow",
+        "title": "New Workflow...",
+        "icon": "$(add)"
+      },
+      {
+        "command": "sparkshift.createGroup",
+        "title": "New Group...",
+        "icon": "$(add)"
+      },
+      {
         "command": "sparkshift.openTab",
         "title": "Open Tab"
       },
@@ -81,6 +91,11 @@
         "command": "sparkshift.renameGroup",
         "title": "Rename Group",
         "icon": "$(edit)"
+      },
+      {
+        "command": "sparkshift.deleteGroup",
+        "title": "Delete Group",
+        "icon": "$(trash)"
       }
     ],
     "keybindings": [
@@ -114,6 +129,11 @@
           "group": "navigation"
         },
         {
+          "command": "sparkshift.createWorkflow",
+          "when": "view == sparkshift.workflows",
+          "group": "navigation"
+        },
+        {
           "command": "sparkshift.refreshWorkflows",
           "when": "view == sparkshift.workflows",
           "group": "navigation"
@@ -129,6 +149,11 @@
           "command": "sparkshift.renameWorkflow",
           "when": "view == sparkshift.workflows && viewItem == session",
           "group": "inline"
+        },
+        {
+          "command": "sparkshift.createGroup",
+          "when": "view == sparkshift.workflows && viewItem == session",
+          "group": "1_create"
         },
         {
           "command": "sparkshift.deleteWorkflow",
@@ -152,6 +177,11 @@
         },
         {
           "command": "sparkshift.renameGroup",
+          "when": "view == sparkshift.workflows && viewItem == group",
+          "group": "inline"
+        },
+        {
+          "command": "sparkshift.deleteGroup",
           "when": "view == sparkshift.workflows && viewItem == group",
           "group": "inline"
         }

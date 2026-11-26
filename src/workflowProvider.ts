@@ -57,7 +57,13 @@ export class WorkflowsProvider implements vscode.TreeDataProvider<vscode.TreeIte
         } else {
             const savedWorkflows = this.context.globalState.get<WorkflowStore>(WORKFLOWS_KEY, {});
             const workflowNames = Object.keys(savedWorkflows);
-            return workflowNames.map(workflowName => new WorkflowItem(workflowName, vscode.TreeItemCollapsibleState.Collapsed));
+            return workflowNames.map(workflowName => {
+                const hasTabs = savedWorkflows[workflowName].some(group => group.tabs.length > 0);
+                return new WorkflowItem(
+                    workflowName,
+                    hasTabs ? vscode.TreeItemCollapsibleState.Collapsed : vscode.TreeItemCollapsibleState.None
+                );
+            });
         }
     }
 

@@ -10,6 +10,8 @@ This extension allows you to save and restore your workflows in Visual Studio Co
 *   **Delete Workflow**: Delete a saved workflow.
 *   **Merge Workflows**: If you save a workflow with an existing name, you can merge the new tabs into the existing workflow.
 *   **Delete Individual Tabs**: You can delete individual tabs from a saved workflow.
+*   **Create Empty Workflows and Groups**: Create an empty workflow, or an empty group inside an existing workflow, then drag tabs or files into it.
+*   **Delete Groups**: Remove a saved group without deleting the whole workflow.
 
 ## How to Use
 
@@ -26,5 +28,8 @@ This extension allows you to save and restore your workflows in Visual Studio Co
 
 3.  **Manage Workflows**:
     *   In the Explorer view, you will see a "WORKFLOWS" section.
+    *   Click the "+" in the view title to create an empty workflow, then drag tabs or files onto it.
+    *   Right-click a workflow and choose "New Group..." to add an empty group, then drag tabs or files onto it.
     *   Right-click on a workflow to rename or delete it.
+    *   Right-click on a group to restore, rename, or delete it.
     *   Right-click on a tab within a workflow to delete it.
