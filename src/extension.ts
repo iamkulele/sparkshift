@@ -6,6 +6,7 @@ import {
     TabInfo,
     TabGroupInfo,
     WORKFLOWS_KEY,
+    sameTab,
 } from './workflowProvider';
 
 export function activate(context: vscode.ExtensionContext) {
@@ -482,6 +483,33 @@ export function activate(context: vscode.ExtensionContext) {
         workflowsProvider.refresh();
     });
 
+    const moveTabCommand = (direction: -1 | 1) => vscode.commands.registerCommand(
+        direction === -1 ? 'sparkshift.moveTabUp' : 'sparkshift.moveTabDown',
+        async (tabItem: any) => {
+            if (!tabItem) {
+                return;
+            }
+            const { workflowName, groupIndex, tabInfo } = tabItem;
+            const savedWorkflows = context.globalState.get<{ [name: string]: TabGroupInfo[] }>(WORKFLOWS_KEY, {});
+            const group = savedWorkflows[workflowName]?.[groupIndex];
+            if (!group) {
+                return;
+            }
+            const index = group.tabs.findIndex(t => sameTab(t, tabInfo));
+            if (index === -1) {
+                return;
+            }
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= group.tabs.length) {
+                return;
+            }
+            const [moved] = group.tabs.splice(index, 1);
+            group.tabs.splice(newIndex, 0, moved);
+            await context.globalState.update(WORKFLOWS_KEY, savedWorkflows);
+            workflowsProvider.refresh();
+        }
+    );
+
     context.subscriptions.push(
         workflowsTreeView,
         saveWorkflowCommand,
@@ -492,6 +520,8 @@ export function activate(context: vscode.ExtensionContext) {
         renameWorkflowCommand,
         deleteTabCommand,
         editTabPathCommand,
+        moveTabCommand(-1),
+        moveTabCommand(1),
         restoreGroupCommand,
         renameGroupCommand,
         createWorkflowCommand,

@@ -2,6 +2,11 @@
 
 All notable changes to the "Workflow" extension will be documented in this file.
 
+## [0.1.5] - 2026-12-07
+
+-   Files in a group can now be reordered by dragging one file onto another, or with new "Move Up" / "Move Down" icons.
+-   Dropping a file onto a specific file now inserts it after that file; dropping onto the group header still appends to the end.
+
 ## [0.1.4] - 2026-11-26
 
 -   Added "New Workflow" to create an empty workflow, and "New Group" (right-click a workflow) to add an empty group to an existing workflow. Tabs and files can be dragged into either one.

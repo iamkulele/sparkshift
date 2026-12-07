@@ -4,7 +4,7 @@
   "description": "Save and restore workflows",
   "icon": "icon/icon.png",
   "publisher": "iamkulele-sparkshift",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "license": "MIT",
   "repository": {
 		"type": "git",
@@ -81,6 +81,16 @@
         "command": "sparkshift.editTabPath",
         "title": "Edit File Path...",
         "icon": "$(edit)"
+      },
+      {
+        "command": "sparkshift.moveTabUp",
+        "title": "Move Up",
+        "icon": "$(arrow-up)"
+      },
+      {
+        "command": "sparkshift.moveTabDown",
+        "title": "Move Down",
+        "icon": "$(arrow-down)"
       },
       {
         "command": "sparkshift.restoreGroup",
@@ -167,6 +177,16 @@
         },
         {
           "command": "sparkshift.editTabPath",
+          "when": "view == sparkshift.workflows && viewItem == tab",
+          "group": "inline"
+        },
+        {
+          "command": "sparkshift.moveTabUp",
+          "when": "view == sparkshift.workflows && viewItem == tab",
+          "group": "inline"
+        },
+        {
+          "command": "sparkshift.moveTabDown",
           "when": "view == sparkshift.workflows && viewItem == tab",
           "group": "inline"
         },

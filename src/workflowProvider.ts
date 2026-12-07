@@ -22,7 +22,7 @@ export interface TabGroupInfo {
 
 type WorkflowStore = { [workflowName: string]: TabGroupInfo[] };
 
-function sameTab(a: TabInfo, b: TabInfo): boolean {
+export function sameTab(a: TabInfo, b: TabInfo): boolean {
     if (a.uri || b.uri) {
         return a.uri === b.uri;
     }
@@ -114,12 +114,19 @@ export class WorkflowsDragAndDropController implements vscode.TreeDragAndDropCon
 
         let destWorkflowName: string | undefined;
         let destGroupIndex: number | undefined;
+        let insertIndex: number | undefined;
         if (target instanceof GroupItem) {
             destWorkflowName = target.workflowName;
             destGroupIndex = target.groupIndex;
         } else if (target instanceof WorkflowItem && savedWorkflows[target.label]?.length === 1) {
             destWorkflowName = target.label;
             destGroupIndex = 0;
+        } else if (target instanceof TabItem) {
+            destWorkflowName = target.workflowName;
+            destGroupIndex = target.groupIndex;
+            const targetGroup = savedWorkflows[destWorkflowName]?.[destGroupIndex];
+            const targetTabIndex = targetGroup?.tabs.findIndex(t => sameTab(t, target.tabInfo));
+            insertIndex = (targetTabIndex !== undefined && targetTabIndex >= 0) ? targetTabIndex : undefined;
         }
         if (destWorkflowName === undefined || destGroupIndex === undefined) {
             return;
@@ -134,33 +141,53 @@ export class WorkflowsDragAndDropController implements vscode.TreeDragAndDropCon
         let changed = false;
 
         const draggedItems = dataTransfer.get(TREE_MIME)?.value as TabItem[] | undefined;
+
+        const moved: TabInfo[] = [];
         for (const item of draggedItems ?? []) {
             if (!(item instanceof TabItem)) {
                 continue;
             }
-            if (item.workflowName === destWorkflowName && item.groupIndex === destGroupIndex) {
-                continue;
-            }
+            const isSameGroup = item.workflowName === destWorkflowName && item.groupIndex === destGroupIndex;
             const sourceGroup = savedWorkflows[item.workflowName]?.[item.groupIndex];
             if (!sourceGroup) {
                 continue;
             }
-            if (destGroup.tabs.some(t => sameTab(t, item.tabInfo))) {
+            if (!isSameGroup && destGroup.tabs.some(t => sameTab(t, item.tabInfo))) {
                 continue;
             }
-            const index = sourceGroup.tabs.findIndex(t => sameTab(t, item.tabInfo));
-            if (index === -1) {
+            if (isSameGroup && insertIndex === undefined) {
                 continue;
             }
-            sourceGroup.tabs.splice(index, 1);
-            destGroup.tabs.push(item.tabInfo);
-            touchedWorkflows.add(item.workflowName);
+            if (isSameGroup && target instanceof TabItem && sameTab(item.tabInfo, target.tabInfo)) {
+                continue;
+            }
+            const i = sourceGroup.tabs.findIndex(t => sameTab(t, item.tabInfo));
+            if (i === -1) {
+                continue;
+            }
+            sourceGroup.tabs.splice(i, 1);
+            if (!isSameGroup) {
+                touchedWorkflows.add(item.workflowName);
+            }
+            moved.push(item.tabInfo);
+        }
+
+        if (moved.length > 0) {
+            let at = destGroup.tabs.length;
+            if (insertIndex !== undefined && target instanceof TabItem) {
+                const targetIndex = destGroup.tabs.findIndex(t => sameTab(t, target.tabInfo));
+                if (targetIndex !== -1) {
+                    at = targetIndex + 1;
+                }
+            }
+            destGroup.tabs.splice(at, 0, ...moved);
             changed = true;
         }
 
         const uriListItem = dataTransfer.get(URI_LIST_MIME);
         if (uriListItem) {
             const text = await uriListItem.asString();
+            let insertAt = insertIndex !== undefined ? insertIndex + 1 : destGroup.tabs.length;
             for (const line of text.split(/\r?\n/)) {
                 const value = line.trim();
                 if (!value) {
@@ -174,12 +201,13 @@ export class WorkflowsDragAndDropController implements vscode.TreeDragAndDropCon
                 if (destGroup.tabs.some(t => t.uri === uriString)) {
                     continue;
                 }
-                destGroup.tabs.push({
+                destGroup.tabs.splice(insertAt, 0, {
                     uri: uriString,
                     isPreview: false,
                     label: path.basename(uri.fsPath),
                     type: 'file',
                 });
+                insertAt++;
                 changed = true;
             }
         }
